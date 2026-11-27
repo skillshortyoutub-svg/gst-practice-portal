@@ -272,3 +272,74 @@ body:has(#lbWrap) .dprof{display:none!important}
 .rcal{margin-bottom:16px}
 .rcw{font-size:17px}
 #ch_vlb_out{margin-top:12px}
+
+/* ===== v18 fidelity + student + a11y + mobile ===== */
+#mainc:focus{outline:none}
+#main table th,#vfT th{background:#d6d6d6;color:#212121;font-weight:600;border:1px solid #c8c8c8;padding:7px 10px}
+#main table td,#vfT td{border:1px solid #c8c8c8;padding:7px 10px;vertical-align:middle}
+#lbTable th,#lbTable td{border:1px solid #c8c8c8;padding:8px 10px}
+#lbTable td:nth-child(n+2),#lbTable th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+#lbTable{border:1px solid #c8c8c8}
+.lb-head{border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lb-head h3{margin:0;font-size:22px;font-weight:600;color:#212121}
+#main .card{border-radius:0;border-color:#cfcfcf;padding:16px 18px;box-shadow:none}
+#main .btn{border-radius:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #0b1e59;outline-offset:2px}
+body.hc{background:#000;color:#fff}
+body.hc .card,body.hc #lbWrap,body.hc #turnBox,body.hc #main{background:#111;color:#fff;border-color:#fff}
+body.hc a{color:#9cf}
+.lang{cursor:pointer;user-select:none}
+.lang:hover{text-decoration:underline}
+.hintbox{border:1px solid #b7c6dc;background:#f3f7fc;margin:0 0 14px;font-size:12.5px;color:#1a2b55}
+.hintbox .hintbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #d5deea;background:#e8eef7}
+.hintbox .hintbar b{flex:1;font-size:13px}
+.hintbox .hintbar button{height:auto;padding:3px 10px;font-size:11px;text-transform:none;font-weight:600;background:#fff;color:#1d3d70;border:1px solid #1d3d70;cursor:pointer}
+.hintbox ol{margin:0;padding:8px 12px 10px 28px;display:none}
+.hintbox.open ol{display:block}
+.hintbox ol li{margin:0 0 6px;line-height:1.45}
+.asg-score{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 12px}
+.asg-score .mark{font-size:28px;font-weight:700;color:#0b1e59}
+.asg-score .bar{flex:1;min-width:140px;height:10px;background:#e0e4ea;border-radius:6px;overflow:hidden}
+.asg-score .bar>i{display:block;height:100%;background:#1fb8ae}
+.asg li{margin:0 0 8px;padding:8px 10px;border:1px solid #e3e8ef;background:#fff;list-style:none}
+.asg{padding:0;margin:0}
+.asg .ok{color:#0a7a32;font-weight:700}.asg .no{color:#a33}
+.casegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.casecard{border:1px solid #cfd7e2;padding:12px;background:#fff}
+.casecard h4{margin:0 0 6px;font-size:14px;font-weight:700;color:#1a2b55;border:0;padding:0}
+.casecard p{margin:0 0 8px;font-size:12.5px;line-height:1.45}
+.paper-wm{position:fixed;top:35%;left:8%;font-size:64px;font-weight:700;color:#c0392b;opacity:.08;transform:rotate(-28deg);pointer-events:none;white-space:nowrap;z-index:0;letter-spacing:4px}
+@media print{
+  .banner,.topstrip,.mainnav,.crumbbar,#pmenu,footer,aside,#menu,.hintbox .hintbar button{display:none!important}
+  body{background:#fff}
+  .paper-wm{opacity:.12}
+  #main,.wrap{max-width:100%;margin:0;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .ticker span{animation:none;padding-left:0;white-space:normal}
+}
+@media(max-width:900px){
+  .topstrip{padding:0 12px}
+  header{padding:10px 12px!important;height:auto!important}
+  header .logo>div{font-size:22px!important}header .logo small{font-size:13px!important}
+  .mainnav{padding:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mainnav>a,.dd>a{padding:0 12px;line-height:40px;font-size:12px;white-space:nowrap}
+  .wrap{margin:10px auto}
+  .welcome{font-size:12px}
+  .welcome span[style*="float"]{float:none!important;display:block;margin-top:4px}
+  .side{display:block}
+  .side aside{width:100%;min-width:0;margin-bottom:10px}
+  #lbWrap,#turnBox{padding:12px}
+  .lb-grid,#lbWrap .lb-body{display:block}
+  #lbWrap .prpane{margin-top:14px}
+  #main table,table{display:block;overflow-x:auto;max-width:100%}
+  footer .cols{grid-template-columns:1fr 1fr;padding:16px;gap:12px}
+  .rcal,.rcw{font-size:15px}
+  .hero{padding:28px 20px;height:auto}
+  .home{display:block}
+}
+@media(max-width:600px){
+  footer .cols{grid-template-columns:1fr}
+  header .logo i{width:44px;height:44px;font-size:16px}
+  .mlinks .btn{padding:6px 8px;font-size:10px}
+}
