@@ -258,3 +258,17 @@ td input,td select{padding:4px 6px;height:30px;font-size:13px}td select{min-widt
 .rd-tools{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 
 body:has(#lbWrap) .dprof{display:none!important}
+
+/* v17 typography / spacing closer to the official content pane */
+#main{font-family:Verdana,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;color:#212121}
+#lbWrap{padding:14px 16px 16px;border-color:#cfcfcf}
+.lb-head h3{font-size:20px;font-weight:600;letter-spacing:0}
+#lbTable{font-size:13px}
+#lbTable th{background:#d6d6d6;font-size:12.5px;font-weight:600}
+#lbTable td{padding:8px 8px;line-height:1.35}
+#turnBox{padding:14px 16px;border-color:#cfcfcf}
+#turnBox h3{font-size:15px}
+.prpane .pn{font-size:13.5px}
+.rcal{margin-bottom:16px}
+.rcw{font-size:17px}
+#ch_vlb_out{margin-top:12px}

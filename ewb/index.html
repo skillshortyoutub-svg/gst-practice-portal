@@ -21,7 +21,7 @@
     <input id="c" placeholder="Enter Characters shown above">
     <p class="err" id="e"></p><button class="bt" id="go" onclick="xLogin()">LOGIN</button>
     <div id="sso"></div>
-    <p class="note">Demo users (shared with GST Practice Portal): <code>demo_monthly</code>, <code>demo_qrmp</code>, <code>demo_comp</code>, <code>demo_large</code>, <code>demo_wb</code> · Password <code>Demo@1234</code></p>
+    <p class="note">Demo users (shared with GST Practice Portal): <code>demo_monthly</code>, <code>demo_qrmp</code>, <code>demo_comp</code>, <code>demo_large</code>, <code>demo_wb</code>. Transporter: <code>demo_trans</code> · Password <code>Demo@1234</code></p>
     <p>Quick demo login: <span id="dl"></span></p>
     <p><a href="#" onclick="location.href='main.html#Officer Verification (Simulation)';sessionStorage.setItem('ewb_officer','1');return false">Officer verification simulation (no login)</a> · <a href="main.html#Enrolment for Transporters" onclick="sessionStorage.setItem('ewb_officer','1')">Enrolment for Transporters</a></p>
   </div>
@@ -29,10 +29,24 @@
 <div class="foot">Practice simulator · fictional data · not affiliated with any government system</div>
 <script src="../common.js"></script><script src="../sample.js"></script><script src="../demo.js"></script><script>
 let C;function nc(){C=captcha();$('cap').textContent=C}nc();
-$('dl').innerHTML=DEMO.map(d=>`<button class="bt b" onclick="xDemo('${d.key}')">${d.key}</button>`).join('');
-function go(g){sessionStorage.setItem('ewb_session',g);sessionStorage.removeItem('ewb_officer');location.href='main.html'}
-function xDemo(k){const d=DEMO.find(x=>x.key===k),g=demoGSTIN(d);if(!DB.get('users',[]).some(u=>u.gstin===g&&u.demo))seedDemo(d);go(g)}
+$('dl').innerHTML=DEMO.map(d=>`<button class="bt b" onclick="xDemo('${d.key}')">${d.key}</button>`).join('')+' <button class="bt b" id="dl_trans" onclick="seedPracticeTransporter();go((DB.get(\'ewb_transin\',[]).find(x=>x.user===\'demo_trans\')||{}).tid,\'transporter\')">demo_trans</button>';
+let pending=null;
+function go(g,role){sessionStorage.setItem('ewb_session',g);sessionStorage.setItem('ewb_role',role||'taxpayer');sessionStorage.removeItem('ewb_officer');location.href='main.html'}
+function xDemo(k){const d=DEMO.find(x=>x.key===k),g=demoGSTIN(d);if(!DB.get('users',[]).some(u=>u.gstin===g&&u.demo))seedDemo(d);go(g,'taxpayer')}
+function startTfa(g,role){const otp=String(Math.floor(100000+Math.random()*900000));window._tfa=otp;pending={g,role};
+$('e').innerHTML='<span class="ok">Practice OTP: <b id="tfa_otp">'+otp+'</b> (shown only on this practice site)</span><label class="req">Enter OTP</label><input id="tfa_in" maxlength="6" placeholder="6-digit OTP"><button class="bt" id="tfa_go" onclick="xTfaLogin()">Verify OTP</button>'}
+function xTfaLogin(){if(($('tfa_in').value||'').trim()!==window._tfa){$('e').insertAdjacentHTML('beforeend','<p class="err">Invalid OTP</p>');return}go(pending.g,pending.role)}
+function maybeTfa(g,role){let tfa=null;try{tfa=JSON.parse(localStorage.getItem('gpp_'+g+'_ewb_2fa')||'null')}catch(e){}if(tfa&&tfa.on){startTfa(g,role);return}go(g,role)}
 function xLogin(){if($('c').value.trim().toUpperCase()!==C){$('e').textContent='Invalid Captcha';nc();return}
-const u=DB.get('users',[]).find(x=>x.user&&x.user===$('u').value.trim()&&x.pass===$('p').value);if(!u){$('e').textContent='Invalid Username or Password';nc();return}go(u.gstin)}
+const user=$('u').value.trim(),pass=$('p').value;
+if(typeof seedPracticeTransporter==='function')seedPracticeTransporter();
+const u=DB.get('users',[]).find(x=>x.user&&x.user===user&&x.pass===pass);
+const tr=DB.get('ewb_transin',[]).find(x=>(x.user===user||x.tid===user)&&x.pass===pass);
+const su=DB.get('ewb_subusers',[]).find(x=>x.user===user&&x.pass===pass);
+if(su&&su.frozen){$('e').textContent='This sub-user is frozen';nc();return}
+if(!u&&!tr&&!su){$('e').textContent='Invalid Username or Password';nc();return}
+if(su)sessionStorage.setItem('ewb_sub',su.user);else sessionStorage.removeItem('ewb_sub');
+if(tr&&!u)maybeTfa(tr.tid,'transporter');else maybeTfa((u||{gstin:su.gstin}).gstin,'taxpayer')}
+seedPracticeTransporter();
 const s=sessionStorage.getItem('gpp_session'),su=s&&userBy(s);if(su)$('sso').innerHTML=`<p class="ok">You are signed in to GST Practice Portal as ${esc(su.legal)}.</p><button class="bt b" id="ssoGo" onclick="go('${s}')">Continue to e-Way Bill system</button>`;
 </script></body></html>

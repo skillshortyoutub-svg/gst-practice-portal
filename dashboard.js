@@ -183,12 +183,19 @@ card('Electronic Liability Ledger (Part I - Return related liabilities)',`<table
 /* ---------- Challan PMT-06 ---------- */
 let CH;
 V['Create Challan']=()=>{const pre=JSON.parse(sessionStorage.getItem('gpp_prefill')||'null');sessionStorage.removeItem('gpp_prefill');CH={amt:pre?pre.amt:null,back:pre&&pre.back,reason:'Any other payment'};
-if(U.filing==='Quarterly'&&!pre&&!COMP)return card('Reason For Challan',`<div class="inline"><label><input type="radio" name="rsn" value="m" checked> Monthly payment for quarterly return</label><label><input type="radio" name="rsn" value="o"> Any other payment</label></div>
-<div class="row"><div><label>Financial Year</label><select id="rfy"><option>${fyOf(S.p)}</option></select></div><div><label>Period</label><input type="month" id="rper" value="${S.p}"></div><div><label>Challan Type</label><select id="rtype"><option value="35">35% Challan</option><option value="sa">Challan on self-assessment basis</option></select></div></div><br><button class="btn s" onclick="reasonGo()">PROCEED</button>`,'payments');return challanForm()};
+if(!pre&&!COMP){const qtr=U.filing==='Quarterly';
+return card('Reason For Challan',`<p class="mandl">indicates mandatory fields</p>
+<div class="row"><div><label class="req">Reason For Challan</label>
+<div class="inline">${qtr?`<label><input type="radio" name="rsn" value="m" checked> Monthly payment for quarterly return</label><br>`:''}<label><input type="radio" name="rsn" value="o" ${qtr?'':'checked'}> Any other payment</label></div></div></div>
+${qtr?`<div class="row"><div><label>Financial Year</label><select id="rfy"><option>${fyOf(S.p)}</option></select></div><div><label>Period</label><input type="month" id="rper" value="${S.p}"></div><div><label>Challan Type</label><select id="rtype"><option value="35">35% Challan</option><option value="sa">Challan on self-assessment basis</option></select></div></div>`:'<p class="note">Monthly payment for quarterly return applies only to QRMP taxpayers in M1/M2 of a quarter.</p>'}
+<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" type="button" id="ch_vlb" onclick="m8vlb()">VIEW LEDGER BALANCE</button><button class="btn s" id="ch_rsn" onclick="reasonGo()">PROCEED</button></div>
+<div id="ch_vlb_out"></div>
+<div class="note" style="margin-top:12px"><b>Note:</b> For a taxpayer filing GSTR-3B on a quarterly basis, use <b>Monthly payment for quarterly return</b> in the first two months of the quarter. In the third month, prepare GSTR-3B and then create a challan for any remaining tax.</div>`,'payments')}
+return challanForm()};
 function reasonGo(){const r=document.querySelector('[name=rsn]:checked').value;if(r==='o'){CH.reason='Any other payment';$('main').innerHTML=challanForm();initCh();return}
 const per=$('rper').value;if(isQEnd(per))return alert('Monthly payment for quarterly return is only for M1/M2 of a quarter');CH.reason='Monthly payment for quarterly return ('+($('rtype').value==='35'?'35% challan':'self-assessment')+') - '+per;
 if($('rtype').value==='35'){const[y,m]=per.split('-').map(Number);let pm=m-((m-1)%3)-1,py=y;if(pm<1){pm+=12;py--}const prevQ=`${py}-${String(pm).padStart(2,'0')}`;const r3=filed('GSTR-3B',prevQ);
-const a={};H.forEach(h=>MIN.forEach(mm=>a[h+'_'+mm]=0));if(r3)H.forEach(h=>a[h+'_tax']=Math.ceil(r3.data.cash[h]*0.35));CH.amt=a;CH.lock=true;if(!r3)alert('No GSTR-3B (cash paid) found for the preceding quarter ('+prevQ+'), so 35% challan amount is zero. Use self-assessment instead.')}
+const a={};H.forEach(h=>MIN.forEach(mm=>a[h+'_'+mm]=0));if(r3&&r3.data&&r3.data.cash)H.forEach(h=>a[h+'_tax']=Math.ceil((r3.data.cash[h]||0)*0.35));CH.amt=a;CH.lock=true;if(!r3)alert('No GSTR-3B (cash paid) found for the preceding quarter ('+prevQ+'), so 35% challan amount is zero. Use self-assessment instead.')}
 $('main').innerHTML=challanForm();initCh()}
 function challanForm(){const a=CH.amt||{};return card('Create Challan (Form GST PMT-06)',`<p>GSTIN ${G} · ${esc(U.legal)} · Reason: <b>${CH.reason}</b>${CH.back?' (for GSTR-3B '+CH.back+')':''}</p><h4>Details of Deposit (All amount in ₹)</h4>
 <table><tr><th>Major Head</th>${MIN.map(m=>`<th>${m[0].toUpperCase()+m.slice(1)}</th>`).join('')}<th>Total</th></tr>${H.map(h=>`<tr><td>${HN[h]} (${h.toUpperCase()})</td>${MIN.map(m=>`<td><input type="number" min="0" id="c_${h}_${m}" value="${a[h+'_'+m]||0}" oninput="chTot()" ${CH.lock?'disabled':''}></td>`).join('')}<th id="t_${h}">0</th></tr>`).join('')}</table>
