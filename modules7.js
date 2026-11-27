@@ -226,3 +226,46 @@ else if(c.st==='Not Paid'&&/E-Payment/.test(c.mode))h=h.replace('>MAKE PAYMENT</
 
 /* v15: link to standalone e-Way Bill practice system */
 {const _ew=V['e-Way Bill'];V['e-Way Bill']=()=>card('e-Way Bill Practice System (standalone)',`<p>Open the full practice e-Way Bill system (EWB-01, Part-B, multi-vehicle, consolidated EWB, reports, masters, officer simulation). It shares these e-way bills.</p><a class="btn s" id="ewbPortal" href="ewb/index.html">Open e-Way Bill Practice System</a>`)+_ew()}
+
+/* v16: official-style Ledger Balance + profile/notices + turnover on Dashboard */
+function m7cashH(){const c=cashBal(),o=zero();H.forEach(h=>MIN.forEach(m=>o[h]+=c[h+'_'+m]||0));return o}
+function m7liabH(){const o=zero();get('liab',[]).forEach(e=>H.forEach(h=>o[h]+=(e.type==='Cr'?-1:1)*Math.abs(e[h]||0)));H.forEach(h=>o[h]=n2(Math.max(0,o[h])));return o}
+function m7rclH(){const L=get('rcl',[]),ob=get('rcl_ob',null),b=zero();if(ob)H.forEach(h=>b[h]+=ob[h]||0);L.forEach(r=>H.forEach(h=>b[h]+=(r.t==='Reversal'?1:-1)*(r[h]||0)));H.forEach(h=>b[h]=n2(b[h]));return b}
+function m7rcmH(){const ob=get('rcm_ob',null),b=zero();if(ob)H.forEach(h=>b[h]=ob[h]||0);return b}
+function m7negH(){const n=nlBal();const o=zero();H.forEach(h=>o[h]=n2((n.o[h]||0)+(n.r[h]||0)));return o}
+function m7turnFY(fy){const y=+fy.slice(0,4),ms=[4,5,6,7,8,9,10,11,12,1,2,3].map(m=>`${m<4?y+1:y}-${String(m).padStart(2,'0')}`);
+let out=0,ret=0;docs().forEach(d=>{if(ms.includes(d.per)&&d.src!=='IFF')out+=(+d.val||+d.tot||0)});
+rets().filter(r=>r.status==='Filed'&&(r.type==='GSTR-1'||r.type==='GSTR-3B'||r.type==='CMP-08')&&ms.includes(r.period)).forEach(r=>{ret+=(+((r.data&&r.data.t31a&&r.data.t31a.val)||r.val||0))});
+return {out:n2(out),ret:n2(ret||out)}}
+function m7dashOfficial(){const rows=[['Electronic Liability Register (Return related)',m7liabH(),'Electronic Liability Register'],['Electronic Cash Ledger',m7cashH(),'Electronic Cash Ledger'],['Electronic Credit Ledger',credBal(),'Electronic Credit Ledger'],['Electronic Credit Reversal and Re-claimed Statement',m7rclH(),'Electronic Credit Reversal and Re-claimed Statement'],['RCM Liability/ITC Statement',m7rcmH(),'RCM Liability/ITC Statement'],[COMP?'Negative Liability Statement':'Negative Liability Statement - Regular Taxpayers',m7negH(),'Negative Liability Statement']];
+const cells=o=>H.map(h=>`<td class="n">${f(o[h]||0)}</td>`).join('');
+const notes=get('notices',[]).slice(0,5);
+const saved=(typeof appsL==='function'?appsL():get('apps',[])).filter(a=>/saved|draft/i.test(a.status||'')).slice(0,5);
+const fy=fyOf(S.p),tv=m7turnFY(fy),est=n2(U.turn||tv.out),pan=n2(U.turn||tv.out);
+window._lbCsv=[['Ledger'].concat(H.map(h=>h.toUpperCase()+' (Rs)')),...rows.map(r=>[r[0],...H.map(h=>n2(r[1][h]||0))])];
+return `<div id="lbWrap"><div><div class="lb-head"><h3>Ledger Balance</h3><span class="lb-dt">${dmy(today())}</span><a href="#" id="lbDl" onclick="m7csv('ledger-balance-'+today(),window._lbCsv);return false">Download ›</a></div>
+<table id="lbTable"><thead><tr><th></th><th>IGST (₹)</th><th>CGST(₹)</th><th>SGST (₹)</th><th>CESS (₹)</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="#" onclick="show('${r[2]}');return false">${esc(r[0])}</a></td>${cells(r[1])}</tr>`).join('')}</tbody></table>
+<div class="lb-btns"><button class="btn s" id="fileRetBtn" onclick="show('Returns Dashboard')">FILE RETURNS ›</button><button class="btn s" id="payTaxBtn" onclick="show('Create Challan')">PAY TAX ›</button></div></div>
+<div class="prpane"><p class="pn">${esc(U.legal)}</p><p class="pg">${G}</p><a class="pvl" href="#" onclick="show('My Profile');return false">View Profile</a>
+<ul class="tp-tabs"><li><a href="#" class="on" id="tabN" onclick="document.querySelectorAll('.tp-tabs a').forEach(a=>a.classList.remove('on'));this.classList.add('on');$('tbN').style.display='block';$('tbS').style.display='none';return false">Notices/Orders</a></li><li><a href="#" id="tabS" onclick="document.querySelectorAll('.tp-tabs a').forEach(a=>a.classList.remove('on'));this.classList.add('on');$('tbN').style.display='none';$('tbS').style.display='block';return false">Saved Forms</a></li></ul>
+<ul class="tp-notes" id="tbN">${notes.map(n=>`<li><a href="#" onclick="show('View Notices and Orders');return false">${esc(n.sub||n.type)}</a></li>`).join('')||'<li>No notices</li>'}</ul>
+<ul class="tp-notes" id="tbS" style="display:none">${saved.map(a=>`<li><a href="#" onclick="show('My Applications');return false">${esc(a.type||a.kind||'Saved form')}</a></li>`).join('')||'<li>No saved forms</li>'}</ul></div></div>
+<div id="turnBox"><h3>View Turnover Details of ${G} <span>Advisory</span></h3>
+<div><label>Financial Year</label> <select id="tn_fy" onchange="S._tfy=this.value;show('Dashboard')">${['2024-25','2025-26','2026-27'].map(x=>`<option ${x===(S._tfy||fy)?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="trow">Final Turnover : ₹ ${f(tv.out||est)}</div>
+<div class="trow">Final Aggregate Turnover : ₹ ${f(pan)}</div>
+<table><caption>(Amount in ₹)</caption><tr><th></th><th>Estimated</th><th>Based on Returns Filed</th></tr>
+<tr><td>Turnover</td><td class="n">${f(est)}</td><td class="n">${f(tv.ret||tv.out)}</td></tr>
+<tr><td>Aggregate Turnover (PAN Based)</td><td class="n">${f(pan)}</td><td class="n">${f(pan)}</td></tr></table>
+<p class="note">Figures are practice totals from this browser's dummy data. They are not from any government system. Turnover is updated from outward supplies and filed returns in this simulator.</p></div>`}
+function m7closeDiv(h,openIdx){let depth=0,i=openIdx;while(i<h.length){const j=h.indexOf('<div',i),k=h.indexOf('</div>',i);if(k<0)return h.length;if(j>=0&&j<k){depth++;i=j+4}else{depth--;i=k+6;if(!depth)return i}}return h.length}
+(function(){const _d=V.Dashboard;V.Dashboard=()=>{let h=_d();const block=m7dashOfficial();
+const r=h.indexOf('<div class="rcal">');
+h=r>=0?h.slice(0,m7closeDiv(h,r))+block+h.slice(m7closeDiv(h,r)):block+h;
+return h}})();
+(function(){const _r=V['Returns Dashboard'];V['Returns Dashboard']=()=>{let h=_r();
+if(h.indexOf('id="rf_filed"')<0)h=h.replace('id="rdSearch" onclick="rdSearch()">SEARCH</button>','id="rdSearch" onclick="rdSearch()">SEARCH</button> <button class="btn" id="rf_filed" onclick="show(\x27View e-Filed Returns\x27)">RETURNS FILED</button>');
+return h}})();
+
+/* v16reshow: modules3 calls show() before this file's view wraps exist */
+(function(){if(typeof show==='function'){const h=decodeURIComponent((location.hash||'').slice(1))||'Dashboard';try{show(h)}catch(e){console.warn(e)}}})();
