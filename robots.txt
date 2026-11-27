@@ -1,0 +1,3 @@
+# GST Practice Portal is a training simulator — not the official GST site.
+User-agent: *
+Disallow: /

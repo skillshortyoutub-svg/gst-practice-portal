@@ -1,6 +1,6 @@
 /* v18 student features — practice only, dummy data. Safe to load on GST dashboard, tasks.html and e-Way Bill pages. */
 function hintLang(){return localStorage.getItem('gpp_hint_lang')||'en'}
-function setHintLang(l){localStorage.setItem('gpp_hint_lang',l==='hi'?'hi':'en');document.documentElement.lang=hintLang()==='hi'?'hi':'en';const lab=document.getElementById('hintLangLab');if(lab)lab.textContent=hintLang()==='hi'?'Hindi':'English';document.querySelectorAll('.hintbox').forEach(el=>{const k=el.getAttribute('data-hint');if(k)el.outerHTML=hintBox(k)})}
+function setHintLang(l){localStorage.setItem('gpp_hint_lang',l==='hi'?'hi':'en');document.documentElement.lang=hintLang()==='hi'?'hi':'en';const lab=document.getElementById('hintLangLab');if(lab)lab.textContent=hintLang()==='hi'?'Hindi':'English';document.querySelectorAll('.hintbox').forEach(el=>{const k=el.getAttribute('data-hint');if(k)el.outerHTML=hintBox(k)});if(typeof applyI18n==='function')applyI18n()}
 function toggleHintLang(){setHintLang(hintLang()==='hi'?'en':'hi')}
 const HINTS={
 'GSTR-1':{en:['Open Returns Dashboard, pick the tax period, then Prepare Online.','Add or check B2B (table 4A) and B2C invoices. Tax is auto-computed from place of supply.','Complete Table 12 (HSN) — B2B and B2C have separate tabs. Table 13 (documents issued) is mandatory before filing.','Save, preview, tick the declaration, and file with EVC, e-sign or DSC (all are practice simulations).'],

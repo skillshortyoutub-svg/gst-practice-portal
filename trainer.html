@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="GST Practice Portal is a free training simulator for students. Dummy data only. It is not the official GST portal and is not affiliated with the Government of India.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.ico">
+<title>Trainer tools - GST Practice Portal · practice / training only</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap"><div class="card">
+<h2>Trainer tools (practice)</h2>
+<p>Create an assignment for a class, share it as a link or a JSON file, and mark a student’s <b>Export progress</b> file. Nothing is sent to a server; everything stays in this browser or in the file you share.</p>
+<h3>1. Build an assignment</h3>
+<label>Title</label><input id="tr_title" value="October filing practice">
+<label>Note for students</label><textarea id="tr_note" rows="3">Use the monthly demo taxpayer (password Demo@1234). File GSTR-1 and generate an e-way bill. Export your progress and send the JSON to your trainer.</textarea>
+<p>Required checks</p>
+<label><input type="checkbox" class="trck" value="gstr1" checked> File GSTR-1 / IFF for the current practice period</label>
+<label><input type="checkbox" class="trck" value="gstr3b"> File GSTR-3B for the current practice period</label>
+<label><input type="checkbox" class="trck" value="challan"> Create and pay a challan</label>
+<label><input type="checkbox" class="trck" value="ewb" checked> Generate at least one e-way bill</label>
+<label><input type="checkbox" class="trck" value="gstr2b"> Review GSTR-2B or IMS</label>
+<label><input type="checkbox" class="trck" value="notice"> Open notices / orders</label>
+<p>
+<button class="btn s" id="tr_link" type="button" onclick="trMake('link')">Copy share link</button>
+<button class="btn" id="tr_json" type="button" onclick="trMake('json')">Download assignment JSON</button>
+</p>
+<p id="tr_out" class="note"></p>
+<h3>2. Mark a student export</h3>
+<p>Ask the student to use <b>Export progress (JSON)</b> on Practice Tasks, then open that file here.</p>
+<input type="file" id="tr_stu" accept="application/json,.json">
+<button class="btn s" id="tr_mark" type="button" onclick="trMark()">Score file</button>
+<div id="tr_score"></div>
+<p><a href="tasks.html">Student task list</a> · <a href="dashboard.html#Practice Tasks">Practice Tasks on the dashboard</a> · <a href="help.html">Help</a></p>
+</div></div>
+<script src="common.js"></script><script src="sample.js"></script><script src="demo.js"></script><script src="modules9.js"></script><script src="modules10.js"></script>
+<script>
+layout();
+function trPack(){const checks=[...document.querySelectorAll('.trck:checked')].map(x=>({id:x.value,title:x.parentNode.textContent.trim()}));
+return {v:19,kind:'gpp-trainer-pack',title:document.getElementById('tr_title').value.trim()||'Practice assignment',note:document.getElementById('tr_note').value.trim(),checks,createdAt:new Date().toISOString()}}
+function trB64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function trMake(kind){const o=trPack();window._lastPack=o;
+if(kind==='json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='gst-practice-assignment.json';a.click();document.getElementById('tr_out').textContent='Assignment JSON downloaded.';return}
+const url=location.origin+location.pathname.replace(/trainer\.html.*/,'')+'tasks.html?pack='+trB64(o);
+window._lastShare=url;
+navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{});
+document.getElementById('tr_out').innerHTML='Share this link with students:<br><input id="tr_url" value="'+url.replace(/"/g,'&quot;')+'" readonly style="width:100%"><br>It has also been copied if clipboard access is available.';
+document.getElementById('tr_url').select()}
+function trMark(){const f=document.getElementById('tr_stu').files[0];if(!f){alert('Choose a student progress JSON file first.');return}
+const r=new FileReader();r.onload=()=>{let data;try{data=JSON.parse(r.result)}catch(e){alert('That file is not valid JSON.');return}
+if(!data||!data.store){alert('This does not look like a GST Practice Portal progress export.');return}
+const bak={};Object.keys(data.store).forEach(k=>bak[k]=localStorage.getItem(k));
+try{Object.keys(data.store).forEach(k=>{if(k.startsWith('gpp_'))localStorage.setItem(k,data.store[k])});
+const gstins=Object.keys(data.store).map(k=>{const m=k.match(/^gpp_([0-9]{2}[A-Z0-9]{13})_returns$/);return m&&m[1]}).filter(Boolean);
+if(gstins[0])sessionStorage.setItem('gpp_session',gstins[0]);
+const pack=window._lastPack||trPack();
+const s=m10scorePack(pack,{});
+window._lastMark=s;
+document.getElementById('tr_score').innerHTML='<h3>'+s.title+': '+s.pct+'%</h3><p>'+s.pass+' of '+s.total+' checks passed.</p><ul class="asg">'+s.results.map(r=>'<li><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'PASS':'TO DO')+'</span> — '+r.title+'</li>').join('')+'</ul>'}
+finally{Object.keys(data.store).forEach(k=>{if(bak[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,bak[k])})}};
+r.readAsText(f)}
+</script></body></html>

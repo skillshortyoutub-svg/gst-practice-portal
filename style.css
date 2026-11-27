@@ -343,3 +343,15 @@ body.hc a{color:#9cf}
   header .logo i{width:44px;height:44px;font-size:16px}
   .mlinks .btn{padding:6px 8px;font-size:10px}
 }
+
+/* v19 hamburger + i18n + empty state */
+.nav-tog{display:none;align-items:center;justify-content:center;background:#1d3d70;color:#fff;border:1px solid #3d63a0;font-size:22px;line-height:1;padding:6px 12px;margin:6px 12px;cursor:pointer;border-radius:0}
+.empty-hint{color:#555;font-size:13px;padding:10px 0}
+@media(max-width:900px){
+  .nav-tog{display:inline-flex}
+  .mainnav{display:none!important;flex-direction:column;width:100%;padding:0;overflow:visible}
+  body.navopen .mainnav{display:flex!important}
+  body.navopen .mainnav>a,body.navopen .dd>a,body.navopen .dd .mmh{border-right:0;border-bottom:1px solid #3d63a0;width:100%}
+  body.navopen .ddm,body.navopen .dd:hover .ddm,body.navopen .dd:hover .ddm.wide{position:static;display:block;min-width:0;box-shadow:none;width:100%}
+  body.navopen .ddm.wide{display:block;grid-template-columns:1fr}
+}
